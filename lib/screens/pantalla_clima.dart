@@ -20,6 +20,7 @@ class _PantallaClimaState extends State<PantallaClima> {
   bool _cargando = true;
   Clima? _clima;
   String? _error;
+  DateTime? _ultimaActualizacion;
 
   @override
   void initState() {
@@ -28,9 +29,11 @@ class _PantallaClimaState extends State<PantallaClima> {
   }
 
   /// Consulta el servicio y actualiza el estado de la pantalla.
-  Future<void> _cargarClima() async {
+  /// Con [mostrarCarga] en falso se conservan los datos en pantalla mientras
+  /// se consulta (se usa al deslizar para refrescar).
+  Future<void> _cargarClima({bool mostrarCarga = true}) async {
     setState(() {
-      _cargando = true;
+      _cargando = mostrarCarga;
       _error = null;
     });
 
@@ -39,6 +42,7 @@ class _PantallaClimaState extends State<PantallaClima> {
       if (!mounted) return;
       setState(() {
         _clima = clima;
+        _ultimaActualizacion = DateTime.now();
         _cargando = false;
       });
     } catch (e) {
@@ -54,9 +58,28 @@ class _PantallaClimaState extends State<PantallaClima> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Clima Guayaquil')),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Clima Guayaquil'),
+            if (_ultimaActualizacion != null)
+              Text(
+                'Actualizado a las ${_formatearHora(_ultimaActualizacion!)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
+      ),
       body: _construirCuerpo(context),
     );
+  }
+
+  /// Devuelve la hora en formato HH:mm.
+  String _formatearHora(DateTime fecha) {
+    final hora = fecha.hour.toString().padLeft(2, '0');
+    final minuto = fecha.minute.toString().padLeft(2, '0');
+    return '$hora:$minuto';
   }
 
   Widget _construirCuerpo(BuildContext context) {
@@ -68,12 +91,16 @@ class _PantallaClimaState extends State<PantallaClima> {
       return VistaError(mensaje: _error!, onReintentar: _cargarClima);
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        AlertaLluvia(probabilidad: _clima!.probabilidadLluvia),
-        TarjetaClimaActual(clima: _clima!),
-      ],
+    return RefreshIndicator(
+      onRefresh: () => _cargarClima(mostrarCarga: false),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          AlertaLluvia(probabilidad: _clima!.probabilidadLluvia),
+          TarjetaClimaActual(clima: _clima!),
+        ],
+      ),
     );
   }
 }
