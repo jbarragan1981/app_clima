@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/clima.dart';
+import '../models/pronostico_dia.dart';
 
 /// Consulta la API gratuita Open-Meteo para el clima de Guayaquil.
 class ClimaService {
@@ -20,9 +21,9 @@ class ClimaService {
     'forecast_days': '7',
   };
 
-  /// Devuelve el clima actual y el resumen de hoy.
+  /// Hace la consulta y devuelve el JSON decodificado.
   /// Lanza una [Exception] si no hay internet o el código HTTP no es 200.
-  Future<Clima> obtenerClima() async {
+  Future<Map<String, dynamic>> _consultar() async {
     final uri = Uri.https(_host, _ruta, _parametros);
     final respuesta = await http.get(uri);
 
@@ -30,7 +31,16 @@ class ClimaService {
       throw Exception('Error al consultar el clima (${respuesta.statusCode})');
     }
 
-    final json = jsonDecode(respuesta.body) as Map<String, dynamic>;
-    return Clima.fromJson(json);
+    return jsonDecode(respuesta.body) as Map<String, dynamic>;
+  }
+
+  /// Devuelve el clima actual y el resumen de hoy.
+  Future<Clima> obtenerClima() async {
+    return Clima.fromJson(await _consultar());
+  }
+
+  /// Devuelve el pronóstico de los próximos 7 días.
+  Future<List<PronosticoDia>> obtenerPronostico() async {
+    return PronosticoDia.listaDesdeJson(await _consultar());
   }
 }
