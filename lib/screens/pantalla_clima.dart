@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/clima.dart';
 import '../services/clima_service.dart';
+import '../widgets/alerta_lluvia.dart';
 import '../widgets/tarjeta_clima_actual.dart';
 
 /// Pantalla principal: consulta el clima y muestra el estado correspondiente.
@@ -67,7 +68,10 @@ class _PantallaClimaState extends State<PantallaClima> {
 
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [TarjetaClimaActual(clima: _clima!)],
+      children: [
+        AlertaLluvia(probabilidad: _clima!.probabilidadLluvia),
+        TarjetaClimaActual(clima: _clima!),
+      ],
     );
   }
 }
