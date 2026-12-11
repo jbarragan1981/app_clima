@@ -4,6 +4,7 @@ import '../models/clima.dart';
 import '../services/clima_service.dart';
 import '../widgets/alerta_lluvia.dart';
 import '../widgets/tarjeta_clima_actual.dart';
+import '../widgets/vista_error.dart';
 
 /// Pantalla principal: consulta el clima y muestra el estado correspondiente.
 class PantallaClima extends StatefulWidget {
@@ -43,7 +44,8 @@ class _PantallaClimaState extends State<PantallaClima> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error =
+            'No se pudo obtener el clima. Revisa tu conexión a internet e inténtalo de nuevo.';
         _cargando = false;
       });
     }
@@ -63,7 +65,7 @@ class _PantallaClimaState extends State<PantallaClima> {
     }
 
     if (_error != null) {
-      return Center(child: Text(_error!));
+      return VistaError(mensaje: _error!, onReintentar: _cargarClima);
     }
 
     return ListView(
