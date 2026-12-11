@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/clima.dart';
 import '../services/clima_service.dart';
+import '../widgets/tarjeta_clima_actual.dart';
 
 /// Pantalla principal: consulta el clima y muestra el estado correspondiente.
 class PantallaClima extends StatefulWidget {
@@ -64,12 +65,9 @@ class _PantallaClimaState extends State<PantallaClima> {
       return Center(child: Text(_error!));
     }
 
-    final clima = _clima!;
-    return Center(
-      child: Text(
-        '${clima.temperatura.toStringAsFixed(1)} °C',
-        style: Theme.of(context).textTheme.displayMedium,
-      ),
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [TarjetaClimaActual(clima: _clima!)],
     );
   }
 }
