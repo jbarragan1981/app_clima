@@ -39,6 +39,12 @@ class ClimaService {
     return Clima.fromJson(await _consultar());
   }
 
+  /// Devuelve el clima actual y el pronóstico con una sola consulta.
+  Future<(Clima, List<PronosticoDia>)> obtenerClimaYPronostico() async {
+    final json = await _consultar();
+    return (Clima.fromJson(json), PronosticoDia.listaDesdeJson(json));
+  }
+
   /// Devuelve el pronóstico de los próximos 7 días.
   Future<List<PronosticoDia>> obtenerPronostico() async {
     return PronosticoDia.listaDesdeJson(await _consultar());

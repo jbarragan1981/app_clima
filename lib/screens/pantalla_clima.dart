@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/clima.dart';
+import '../models/pronostico_dia.dart';
 import '../services/clima_service.dart';
 import '../widgets/alerta_lluvia.dart';
+import '../widgets/lista_pronostico.dart';
 import '../widgets/tarjeta_clima_actual.dart';
 import '../widgets/vista_error.dart';
 
@@ -19,6 +21,7 @@ class _PantallaClimaState extends State<PantallaClima> {
 
   bool _cargando = true;
   Clima? _clima;
+  List<PronosticoDia> _pronostico = [];
   String? _error;
   DateTime? _ultimaActualizacion;
 
@@ -38,10 +41,11 @@ class _PantallaClimaState extends State<PantallaClima> {
     });
 
     try {
-      final clima = await _servicio.obtenerClima();
+      final (clima, pronostico) = await _servicio.obtenerClimaYPronostico();
       if (!mounted) return;
       setState(() {
         _clima = clima;
+        _pronostico = pronostico;
         _ultimaActualizacion = DateTime.now();
         _cargando = false;
       });
@@ -99,6 +103,8 @@ class _PantallaClimaState extends State<PantallaClima> {
         children: [
           AlertaLluvia(probabilidad: _clima!.probabilidadLluvia),
           TarjetaClimaActual(clima: _clima!),
+          const SizedBox(height: 16),
+          ListaPronostico(dias: _pronostico),
         ],
       ),
     );
