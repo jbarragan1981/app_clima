@@ -21,11 +21,17 @@ class ClimaService {
     'forecast_days': '7',
   };
 
+  // Recibo el cliente desde fuera para que las pruebas usen uno falso y no
+  // dependan de internet.
+  ClimaService({http.Client? cliente}) : _cliente = cliente ?? http.Client();
+
+  final http.Client _cliente;
+
   /// Hace la consulta y devuelve el JSON decodificado.
   /// Lanza una [Exception] si no hay internet o el código HTTP no es 200.
   Future<Map<String, dynamic>> _consultar() async {
     final uri = Uri.https(_host, _ruta, _parametros);
-    final respuesta = await http.get(uri);
+    final respuesta = await _cliente.get(uri);
 
     if (respuesta.statusCode != 200) {
       throw Exception('Error al consultar el clima (${respuesta.statusCode})');
