@@ -32,6 +32,22 @@ La segunda captura muestra la posición que trae por defecto el emulador de Andr
 - Pantalla de error con botón **Reintentar** cuando no se puede consultar el clima.
 - Si falla una actualización, se conservan los últimos datos en pantalla y se muestra un aviso.
 - Hora de la última actualización.
+- Formulario con validación para reportar sucesos adversos, guardados en una base de datos SQLite del dispositivo.
+- Lista de los reportes guardados.
+
+## Reporte de sucesos adversos
+
+El botón de la campana abre el formulario y el botón de la lista muestra los reportes guardados, del más reciente al más antiguo.
+
+| Campo | Validación |
+|---|---|
+| Tipo de suceso | Obligatorio: Inundación, Lluvia intensa, Tormenta eléctrica, Deslizamiento, Caída de árbol o poste u Otro |
+| Lugar o referencia | Obligatorio |
+| Descripción | Mínimo 10 caracteres |
+| Nombre | Obligatorio |
+| Teléfono | Solo números, de 7 a 10 dígitos |
+
+La fecha y la hora se registran solas. Los reportes se quedan en el dispositivo (no se envían a ningún servidor) y siguen ahí al cerrar y abrir la app. Esta función está disponible en Android e iOS, no en la web.
 
 ## Tecnologías y paquetes
 
@@ -42,6 +58,8 @@ La segunda captura muestra la posición que trae por defecto el emulador de Andr
 | [`http`](https://pub.dev/packages/http) | Consultas a la API |
 | [`geolocator`](https://pub.dev/packages/geolocator) 14.2.0 | Ubicación del dispositivo y permisos |
 | [`shared_preferences`](https://pub.dev/packages/shared_preferences) 2.5.6 | Guardar la ubicación elegida |
+| [`sqflite`](https://pub.dev/packages/sqflite) 2.4.7 y [`path`](https://pub.dev/packages/path) | Base de datos SQLite de los reportes |
+| [`sqflite_common_ffi`](https://pub.dev/packages/sqflite_common_ffi) | SQLite en las pruebas, sin emulador |
 | [Open-Meteo](https://open-meteo.com/) | API gratuita del clima, sin clave |
 | `flutter_test` y `flutter_lints` | Pruebas y análisis del código |
 
@@ -95,7 +113,7 @@ Recursos del dispositivo: **ubicación con `geolocator` y manejo de permisos**.
 
 ## Uso de IA
 
-Se usó **Claude Code** (modelo Sonnet 5.5, de Anthropic) para generar fragmentos de código, para la investigación de ubicación, la escritura del código del botón **Mi ubicación** y la redacción de la documentación de este README.md.
+Se usó **Claude Code** (modelo Sonnet 5.5, de Anthropic) para generar fragmentos de código, para la investigación de ubicación, la escritura del código del botón **Mi ubicación**, y la redacción de la documentación de este README.md.
 
 ## APK y video demo
 
