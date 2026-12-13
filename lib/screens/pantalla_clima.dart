@@ -5,11 +5,14 @@ import '../models/clima.dart';
 import '../models/pronostico_dia.dart';
 import '../services/clima_service.dart';
 import '../services/preferencias_service.dart';
+import '../services/reportes_service.dart';
 import '../services/ubicacion_service.dart';
 import '../widgets/alerta_lluvia.dart';
 import '../widgets/lista_pronostico.dart';
 import '../widgets/tarjeta_clima_actual.dart';
 import '../widgets/vista_error.dart';
+import 'pantalla_lista_reportes.dart';
+import 'pantalla_reporte.dart';
 
 /// Pantalla principal: consulta el clima y muestra el estado correspondiente.
 class PantallaClima extends StatefulWidget {
@@ -17,12 +20,14 @@ class PantallaClima extends StatefulWidget {
   final ClimaService? servicio;
   final UbicacionService? ubicacionService;
   final PreferenciasService? preferenciasService;
+  final ReportesService? reportesService;
 
   const PantallaClima({
     super.key,
     this.servicio,
     this.ubicacionService,
     this.preferenciasService,
+    this.reportesService,
   });
 
   @override
@@ -35,6 +40,8 @@ class _PantallaClimaState extends State<PantallaClima> {
       widget.ubicacionService ?? UbicacionService();
   late final PreferenciasService _preferenciasService =
       widget.preferenciasService ?? PreferenciasService();
+  late final ReportesService _reportesService =
+      widget.reportesService ?? ReportesService();
 
   /// Coordenadas del lugar que se muestra; en `null` es Guayaquil.
   (double, double)? _coordenadas;
@@ -159,6 +166,12 @@ class _PantallaClimaState extends State<PantallaClima> {
     );
   }
 
+  /// Abre otra pantalla encima de la del clima.
+  void _abrir(Widget pantalla) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => pantalla));
+  }
+
   @override
   Widget build(BuildContext context) {
     final enGuayaquil = _coordenadas == null;
@@ -176,6 +189,23 @@ class _PantallaClimaState extends State<PantallaClima> {
               ),
           ],
         ),
+        // La base de datos no está disponible en la web.
+        actions: kIsWeb
+            ? null
+            : [
+                IconButton(
+                  tooltip: 'Reportar suceso',
+                  icon: const Icon(Icons.add_alert),
+                  onPressed: () =>
+                      _abrir(PantallaReporte(servicio: _reportesService)),
+                ),
+                IconButton(
+                  tooltip: 'Reportes guardados',
+                  icon: const Icon(Icons.list_alt),
+                  onPressed: () =>
+                      _abrir(PantallaListaReportes(servicio: _reportesService)),
+                ),
+              ],
       ),
       body: _construirCuerpo(context),
       floatingActionButton: FloatingActionButton.extended(
