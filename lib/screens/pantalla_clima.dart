@@ -68,23 +68,23 @@ class _PantallaClimaState extends State<PantallaClima> {
         _ultimaActualizacion = DateTime.now();
         _cargando = false;
       });
-      } catch (e) {
-        if (!mounted) return;
+    } catch (e) {
+      if (!mounted || lugar != _coordenadas) return;
 
-        setState(() {
-          if (_clima != null) {
-            _errorActualizacion =
-                'No se pudo actualizar el clima. '
-                'Se muestran los últimos datos disponibles.';
-          } else {
-            _error =
-                'No se pudo obtener el clima. Revisa tu conexión '
-                'a internet e inténtalo de nuevo.';
-          }
+      setState(() {
+        if (_clima != null) {
+          _errorActualizacion =
+              'No se pudo actualizar el clima. '
+              'Se muestran los últimos datos disponibles.';
+        } else {
+          _error =
+              'No se pudo obtener el clima. '
+              'Revisa tu conexión a internet e inténtalo de nuevo.';
+        }
 
-          _cargando = false;
-        });
-      }
+        _cargando = false;
+      });
+    }
   }
 
   /// Busca la posición del dispositivo y muestra el clima de ese lugar.
@@ -206,29 +206,24 @@ class _PantallaClimaState extends State<PantallaClima> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
           if (_errorActualizacion != null)
-          Card(
-            color: Colors.orange.shade100,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.wifi_off,
-                    color: Colors.deepOrange,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _errorActualizacion!,
-                      style: const TextStyle(
-                        color: Colors.black87,
+            Card(
+              color: Colors.orange.shade100,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.wifi_off, color: Colors.deepOrange),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _errorActualizacion!,
+                        style: const TextStyle(color: Colors.black87),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
           AlertaLluvia(probabilidad: _clima!.probabilidadLluvia),
           TarjetaClimaActual(clima: _clima!),
           const SizedBox(height: 16),
