@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/clima.dart';
 import '../models/pronostico_dia.dart';
 import '../services/clima_service.dart';
+import '../services/preferencias_service.dart';
 import '../services/ubicacion_service.dart';
 import '../widgets/alerta_lluvia.dart';
 import '../widgets/lista_pronostico.dart';
@@ -15,8 +16,14 @@ class PantallaClima extends StatefulWidget {
   /// Los servicios se pueden reemplazar para probar la pantalla.
   final ClimaService? servicio;
   final UbicacionService? ubicacionService;
+  final PreferenciasService? preferenciasService;
 
-  const PantallaClima({super.key, this.servicio, this.ubicacionService});
+  const PantallaClima({
+    super.key,
+    this.servicio,
+    this.ubicacionService,
+    this.preferenciasService,
+  });
 
   @override
   State<PantallaClima> createState() => _PantallaClimaState();
@@ -26,6 +33,8 @@ class _PantallaClimaState extends State<PantallaClima> {
   late final ClimaService _servicio = widget.servicio ?? ClimaService();
   late final UbicacionService _ubicacionService =
       widget.ubicacionService ?? UbicacionService();
+  late final PreferenciasService _preferenciasService =
+      widget.preferenciasService ?? PreferenciasService();
 
   /// Coordenadas del lugar que se muestra; en `null` es Guayaquil.
   (double, double)? _coordenadas;
@@ -41,7 +50,15 @@ class _PantallaClimaState extends State<PantallaClima> {
   @override
   void initState() {
     super.initState();
-    _cargarClima();
+    _iniciar();
+  }
+
+  /// Recupera la ubicación guardada y consulta el clima de ese lugar.
+  Future<void> _iniciar() async {
+    final guardada = await _preferenciasService.leerUbicacion();
+    if (!mounted) return;
+    _coordenadas = guardada;
+    await _cargarClima();
   }
 
   /// Consulta el servicio y actualiza el estado de la pantalla.
@@ -115,6 +132,7 @@ class _PantallaClimaState extends State<PantallaClima> {
       _coordenadas = coordenadas;
       _ultimaActualizacion = null;
     });
+    _preferenciasService.guardarUbicacion(coordenadas);
     _cargarClima();
   }
 

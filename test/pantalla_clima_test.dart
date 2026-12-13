@@ -1,5 +1,6 @@
 import 'package:app_clima/screens/pantalla_clima.dart';
 import 'package:app_clima/services/clima_service.dart';
+import 'package:app_clima/services/preferencias_service.dart';
 import 'package:app_clima/services/ubicacion_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'datos_prueba.dart';
 import 'geolocator_falso.dart';
+import 'preferencias_falsas.dart';
 
 /// Abre la pantalla con un clima y un GPS falsos.
 /// En [peticiones] se guardan las consultas hechas a la API.
@@ -16,6 +18,7 @@ Future<void> _abrirPantalla(
   WidgetTester tester,
   GeolocatorFalso geolocator, {
   List<http.Request>? peticiones,
+  PreferenciasFalsas? preferencias,
 }) async {
   final cliente = MockClient((peticion) async {
     peticiones?.add(peticion);
@@ -27,6 +30,9 @@ Future<void> _abrirPantalla(
       home: PantallaClima(
         servicio: ClimaService(cliente: cliente),
         ubicacionService: UbicacionService(geolocator: geolocator),
+        preferenciasService: PreferenciasService(
+          almacenamiento: preferencias ?? PreferenciasFalsas(),
+        ),
       ),
     ),
   );
@@ -85,5 +91,37 @@ void main() {
     await tester.tap(find.text('Abrir ajustes'));
 
     expect(geolocator.vecesAjustesUbicacion, 1);
+  });
+
+  testWidgets('Al volver a abrir la app recuerda mi ubicación', (tester) async {
+    final preferencias = PreferenciasFalsas();
+    await _abrirPantalla(tester, GeolocatorFalso(), preferencias: preferencias);
+    await tester.tap(find.text('Mi ubicación'));
+    await tester.pumpAndSettle();
+
+    // Se quita la pantalla para simular que la app se cerró.
+    await tester.pumpWidget(const SizedBox());
+    final peticiones = <http.Request>[];
+    await _abrirPantalla(
+      tester,
+      GeolocatorFalso(),
+      preferencias: preferencias,
+      peticiones: peticiones,
+    );
+
+    expect(find.text('Clima en mi ubicación'), findsOneWidget);
+    expect(peticiones.single.url.queryParameters['latitude'], '-0.18');
+  });
+
+  testWidgets('Al volver a Guayaquil olvida mi ubicación', (tester) async {
+    final preferencias = PreferenciasFalsas();
+    await _abrirPantalla(tester, GeolocatorFalso(), preferencias: preferencias);
+
+    await tester.tap(find.text('Mi ubicación'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Guayaquil'));
+    await tester.pumpAndSettle();
+
+    expect(preferencias.datos, isEmpty);
   });
 }

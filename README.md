@@ -27,8 +27,10 @@ La segunda captura muestra la posición que trae por defecto el emulador de Andr
 - Pronóstico de 7 días.
 - Botón **Mi ubicación** para ver el clima del lugar donde está el usuario, y botón **Guayaquil** para volver.
 - Manejo de permisos de ubicación, con aviso y acceso a los ajustes del dispositivo.
+- La app recuerda la ubicación elegida al volver a abrirla.
 - Actualización al deslizar hacia abajo.
 - Pantalla de error con botón **Reintentar** cuando no se puede consultar el clima.
+- Si falla una actualización, se conservan los últimos datos en pantalla y se muestra un aviso.
 - Hora de la última actualización.
 
 ## Tecnologías y paquetes
@@ -39,6 +41,7 @@ La segunda captura muestra la posición que trae por defecto el emulador de Andr
 | Material 3 (`material_ui`) | Componentes de la interfaz |
 | [`http`](https://pub.dev/packages/http) | Consultas a la API |
 | [`geolocator`](https://pub.dev/packages/geolocator) 14.2.0 | Ubicación del dispositivo y permisos |
+| [`shared_preferences`](https://pub.dev/packages/shared_preferences) 2.5.6 | Guardar la ubicación elegida |
 | [Open-Meteo](https://open-meteo.com/) | API gratuita del clima, sin clave |
 | `flutter_test` y `flutter_lints` | Pruebas y análisis del código |
 
@@ -87,10 +90,12 @@ Recursos del dispositivo: **ubicación con `geolocator` y manejo de permisos**.
 | Pull Request | Autor | Aporte |
 |---|---|---|
 | [#14](https://github.com/jbarragan1981/app_clima/pull/14) | Marco Romero | Pruebas unitarias de los modelos, del servicio y de los códigos del clima; ajuste de `ClimaService` para poder probarlo; corrección de la probabilidad de lluvia nula y del permiso de internet en el APK de release; capturas |
+| [#16](https://github.com/jbarragan1981/app_clima/pull/16) | Karen Constante | Conservación de los datos del clima cuando falla la actualización, con aviso en pantalla y manejo de errores separado |
+| [#22](https://github.com/jbarragan1981/app_clima/pull/22) | Karen Constante | Integración de esa mejora con **Mi ubicación**, resolución del conflicto en la pantalla principal y actualización de `pubspec.lock` |
 
 ## Uso de IA
 
-Se usó **Claude Code** (modelo Claude, de Anthropic) como asistente de programación para la investigación de ubicación apoyó en la búsqueda de documentación, la escritura del código del botón **Mi ubicación** y sus pruebas, las verificaciones en el emulador y la redacción de la documentación de este README.
+Se usó **Claude Code** (modelo Sonnet 5.5, de Anthropic) para generar fragmentos de código, para la investigación de ubicación, la escritura del código del botón **Mi ubicación** y la redacción de la documentación de este README.md.
 
 ## APK y video demo
 
