@@ -2,6 +2,7 @@ import 'package:app_clima/screens/pantalla_clima.dart';
 import 'package:app_clima/services/clima_service.dart';
 import 'package:app_clima/services/preferencias_service.dart';
 import 'package:app_clima/services/ubicacion_service.dart';
+import 'package:app_clima/widgets/tarjeta_clima_actual.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -14,14 +15,19 @@ import 'preferencias_falsas.dart';
 
 /// Abre la pantalla con un clima y un GPS falsos.
 /// En [peticiones] se guardan las consultas hechas a la API.
+/// Cuando [sinConexion] devuelve true, la consulta falla.
 Future<void> _abrirPantalla(
   WidgetTester tester,
   GeolocatorFalso geolocator, {
   List<http.Request>? peticiones,
   PreferenciasFalsas? preferencias,
+  bool Function()? sinConexion,
 }) async {
   final cliente = MockClient((peticion) async {
     peticiones?.add(peticion);
+    if (sinConexion?.call() ?? false) {
+      throw http.ClientException('Sin conexión');
+    }
     return http.Response(jsonEjemplo, 200);
   });
 
@@ -123,5 +129,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(preferencias.datos, isEmpty);
+  });
+
+  testWidgets('Sin conexión no muestra el clima del lugar anterior', (
+    tester,
+  ) async {
+    var sinConexion = false;
+    await _abrirPantalla(
+      tester,
+      GeolocatorFalso(),
+      sinConexion: () => sinConexion,
+    );
+
+    sinConexion = true;
+    await tester.tap(find.text('Mi ubicación'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clima en mi ubicación'), findsOneWidget);
+    expect(find.byType(TarjetaClimaActual), findsNothing);
+    expect(find.textContaining('No se pudo obtener el clima'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
   });
 }
