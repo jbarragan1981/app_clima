@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Sin este permiso el APK de release no puede consultar la API del clima. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Ubicación aproximada: suficiente para consultar el clima donde está el usuario. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="app_clima"
         android:name="${applicationName}"
