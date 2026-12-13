@@ -1,17 +1,97 @@
 # app_clima
 
-A new Flutter project.
+App en Flutter que muestra el clima actual y el pronóstico de lluvia de Guayaquil o del lugar donde está el usuario, para prepararse en la temporada de lluvias.
 
-## Getting Started
+## Datos del autor
 
-This project is a starting point for a Flutter application.
+| | |
+|---|---|
+| **Nombre** | Johanna Barragán |
+| **Usuario de GitHub** | [jbarragan1981](https://github.com/jbarragan1981) |
+| **Asignatura** | Programación para Dispositivos Móviles, ECOTEC |
+| **Docente** | Gregorio Cruz |
+| **Colaboradores** | Marco Romero, Karen Constante|
 
-A few resources to get you started if this is your first Flutter project:
+## Capturas
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Guayaquil, buscando la ubicación | Clima en mi ubicación | De vuelta en Guayaquil |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/01-activacion-ubicacion.png" width="240" alt="Pantalla de Guayaquil con el botón buscando la ubicación"> | <img src="docs/capturas/02-ubicacion-actualizada.png" width="240" alt="Clima de la ubicación del dispositivo con sus coordenadas"> | <img src="docs/capturas/03-funcionamiento.png" width="240" alt="Pantalla de Guayaquil con alerta de lluvia y pronóstico"> |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+La segunda captura muestra la posición que trae por defecto el emulador de Android (Mountain View, California).
+
+## Funcionalidades implementadas
+
+- Clima actual: temperatura, estado del cielo con ícono, precipitación, máxima, mínima y probabilidad de lluvia.
+- Alerta de lluvia: roja desde 70 % de probabilidad y ámbar entre 40 % y 69 %.
+- Pronóstico de 7 días.
+- Botón **Mi ubicación** para ver el clima del lugar donde está el usuario, y botón **Guayaquil** para volver.
+- Manejo de permisos de ubicación, con aviso y acceso a los ajustes del dispositivo.
+- Actualización al deslizar hacia abajo.
+- Pantalla de error con botón **Reintentar** cuando no se puede consultar el clima.
+- Hora de la última actualización.
+
+## Tecnologías y paquetes
+
+| Herramienta | Uso |
+|---|---|
+| Flutter 3.50.1 y Dart 3.14 | Framework y lenguaje |
+| Material 3 (`material_ui`) | Componentes de la interfaz |
+| [`http`](https://pub.dev/packages/http) | Consultas a la API |
+| [`geolocator`](https://pub.dev/packages/geolocator) 14.2.0 | Ubicación del dispositivo y permisos |
+| [Open-Meteo](https://open-meteo.com/) | API gratuita del clima, sin clave |
+| `flutter_test` y `flutter_lints` | Pruebas y análisis del código |
+
+## Cómo clonar y ejecutar
+
+Se necesita Git, Flutter 3.44 o superior y un emulador o celular Android.
+
+```
+git clone https://github.com/jbarragan1981/app_clima.git
+cd app_clima
+flutter pub get
+flutter emulators --launch <id del emulador>
+flutter run
+```
+
+`flutter emulators` muestra el id de los emuladores disponibles. Con un celular conectado por USB (depuración activada) basta con `flutter run`. En Windows puede ser necesario activar el "Modo de desarrollador".
+
+Para revisar el código y correr las pruebas:
+
+```
+flutter analyze
+flutter test
+```
+
+## Investigación
+
+### Tema
+Recursos del dispositivo: **ubicación con `geolocator` y manejo de permisos**.
+
+### Cómo se aplicó
+- Se agregó el botón **Mi ubicación**, que lee las coordenadas del dispositivo y consulta Open-Meteo con ellas.
+- Se pide solo la ubicación **aproximada** (`ACCESS_COARSE_LOCATION`), suficiente para el clima.
+- Antes de leer la posición se comprueba que la ubicación esté encendida y que exista permiso.
+- Si algo falla, la app avisa y conserva los datos en pantalla. Cuando el usuario debe cambiar algo, ofrece **Abrir ajustes**.
+- En Android se usa el localizador del sistema y, si no llega una posición nueva en 10 segundos, la última conocida.
+- El código está en [`lib/services/ubicacion_service.dart`](lib/services/ubicacion_service.dart) y se prueba con un GPS falso.
+
+
+### Fuentes consultadas
+- Documentación de `geolocator`: https://pub.dev/packages/geolocator
+- Permisos de ubicación en Android: https://developer.android.com/develop/sensors-and-location/location/permissions
+- API de Open-Meteo: https://open-meteo.com/en/docs
+
+## Colaboración
+
+| Pull Request | Autor | Aporte |
+|---|---|---|
+| [#14](https://github.com/jbarragan1981/app_clima/pull/14) | Marco Romero | Pruebas unitarias de los modelos, del servicio y de los códigos del clima; ajuste de `ClimaService` para poder probarlo; corrección de la probabilidad de lluvia nula y del permiso de internet en el APK de release; capturas |
+
+## Uso de IA
+
+Se usó **Claude Code** (modelo Claude, de Anthropic) como asistente de programación para la investigación de ubicación apoyó en la búsqueda de documentación, la escritura del código del botón **Mi ubicación** y sus pruebas, las verificaciones en el emulador y la redacción de la documentación de este README.
+
+## APK y video demo
+
+_Pendiente: enlace al APK o al video._
