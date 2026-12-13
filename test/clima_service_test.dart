@@ -73,6 +73,19 @@ void main() {
       expect(uri.queryParameters['timezone'], 'America/Guayaquil');
     });
 
+    test('con coordenadas consulta ese lugar y su zona horaria', () async {
+      final peticiones = <http.Request>[];
+      final servicio = _servicioFalso(200, jsonEjemplo, peticiones: peticiones);
+
+      await servicio.obtenerClimaYPronostico(latitud: -0.18, longitud: -78.47);
+
+      final uri = peticiones.single.url;
+      expect(uri.queryParameters['latitude'], '-0.18');
+      expect(uri.queryParameters['longitude'], '-78.47');
+      expect(uri.queryParameters['timezone'], 'auto');
+      expect(uri.queryParameters['forecast_days'], '7');
+    });
+
     test('obtenerClimaYPronostico hace una sola consulta', () async {
       final peticiones = <http.Request>[];
       final servicio = _servicioFalso(200, jsonEjemplo, peticiones: peticiones);
