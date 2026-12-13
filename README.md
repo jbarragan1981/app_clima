@@ -94,4 +94,4 @@ Se usó **Claude Code** (modelo Claude, de Anthropic) como asistente de programa
 
 ## APK y video demo
 
-_Pendiente: enlace al APK o al video._
+- [Ver el video demo de la aplicación](docs/video/demo-app-clima.mp4)
