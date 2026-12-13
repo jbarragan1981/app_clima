@@ -131,6 +131,9 @@ class _PantallaClimaState extends State<PantallaClima> {
     setState(() {
       _coordenadas = coordenadas;
       _ultimaActualizacion = null;
+      // Los datos del lugar anterior no sirven para el nuevo.
+      _clima = null;
+      _pronostico = [];
     });
     _preferenciasService.guardarUbicacion(coordenadas);
     _cargarClima();
